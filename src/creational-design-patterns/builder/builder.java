@@ -1,56 +1,55 @@
-//Builder design patterns - let you build the object slowly in phases, as per the constaints
-
-import java.util.HashMap;
-
 class HttpRequest {
     private String url;
-    private HashMap<String, String> headers = new HashMap<>();
     private String method;
     private String body;
-    @Override()
+
+    @Override
     public String toString(){
-        return this.url+' '+this.method+' '+this.body;
+        return "url: "+this.url+" method: "+this.method+" body:"+this.body;
     }
 
-    public static class HttpRequestBuilder{
-        private HttpRequest request = new HttpRequest();
-        public HttpRequestBuilder url(String url){
-            this.request.url =  url;
+    private HttpRequest(Builder builder) {
+        this.url = builder.url;
+        this.method = builder.method;
+        this.body = builder.body;
+    }
+
+    static class Builder {
+        private String url;
+        private String method;
+        private String body;
+
+
+        public Builder url(String url) {
+            this.url = url;
             return this;
         }
 
-        public HttpRequestBuilder method(String method){
-            this.request.method =  method;
-            return this;
-        }
-
-        public HttpRequestBuilder headers(String key, String value){
-            if(key != null && value !=null){
-                this.request.headers.put(key,value);
+        public Builder method(String method) {
+            if(method == "GET" || method =="POST" || method == "PUT" || method == "DELETE" || method == "PATCH" )
+            this.method = method;
+            else{
+                throw new IllegalStateException("Provide valid method type");
             }
             return this;
         }
-
-        public HttpRequestBuilder body(String body){
-            this.request.body =  body;
+        public Builder body(String body) {
+            this.body = body;
             return this;
         }
         public HttpRequest build() {
-        // Validate required fields
-        if (request.url == null) {
-            throw new IllegalStateException("URL is required");
+            return new HttpRequest(this);
         }
-        return request;
-        }
-
     }
-
 }
 
-class BuilderDemo{
-    public static void main(String[] args){
-        HttpRequest httprequest = new HttpRequest.HttpRequestBuilder().url("https://example.com").method("GET").build();
-        System.out.print(httprequest.toString());
-       
+class BuilderDemo {
+    public static void main(String[] args) {
+        HttpRequest http = new HttpRequest.Builder()
+        .url("www.example.com")
+        .method("GET").body("{key: value}")
+        .build();
+        System.out.println(http.toString());
+
     }
 }
